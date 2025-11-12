@@ -1,0 +1,8 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="stars" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M25,10 L28,17 L35,18 L30,23 L31,30 L25,27 L19,30 L20,23 L15,18 L22,17 L25,10" fill="#9d4edd" fill-opacity="0.5" />
+    </pattern>
+  </defs>
+  <rect width="200" height="200" fill="url(#stars)" />
+</svg> 

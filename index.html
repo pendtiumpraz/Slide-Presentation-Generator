@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide Presentation Generator</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Reveal.js for Presentations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.4.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.4.0/theme/night.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- PptxGenJS for PowerPoint export -->
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <!-- Our stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Improved dropdown styling */
+        .style-dropdown-wrapper, .lang-dropdown-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        
+        /* Modern dropdown styling */
+        .form-group select {
+            width: 100%;
+            padding: 0.75em 1em;
+            background-color: rgba(30, 30, 48, 0.8);
+            color: #ffffff;
+            border: 1px solid rgba(157, 78, 221, 0.4);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1em;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3e%3cpath fill='none' d='M0 0h24v24H0z'/%3e%3cpath d='M12 15l-4.243-4.243 1.415-1.414L12 12.172l2.828-2.829 1.415 1.414z' fill='rgba(157, 78, 221, 0.8)'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .form-group select:focus {
+            outline: none;
+            border-color: #9d4edd;
+            box-shadow: 0 0 0 2px rgba(157, 78, 221, 0.2);
+        }
+        
+        /* Hide default select options */
+        select option {
+            background-color: #1a1a2e;
+            color: #ffffff;
+            padding: 12px;
+        }
+        
+        /* Style previews */
+        .style-preview, .lang-preview {
+            position: absolute;
+            top: 50%;
+            right: 40px;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #9d4edd, #5a189a);
+            transition: all 0.3s ease;
+        }
+        
+        /* Language indicators */
+        .lang-preview {
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            background: #9d4edd;
+        }
+        
+        .lang-preview.english::after {
+            content: "EN";
+        }
+        
+        .lang-preview.indonesia::after {
+            content: "ID";
+        }
+        
+        .lang-preview.japanese::after {
+            content: "JP";
+        }
+        
+        @keyframes pulse {
+            0% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.2); }
+            100% { transform: translateY(-50%) scale(1); }
+        }
+        
+        /* Custom dropdown menu */
+        .custom-select-container {
+            position: relative;
+            width: 100%;
+        }
+        
+        .custom-select {
+            position: relative;
+            width: 100%;
+        }
+
+        /* Loading indicator */
+        .loading-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid rgba(157, 78, 221, 0.1);
+            border-top-color: #9d4edd;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Add glow effect on hover */
+        .form-group select:hover {
+            border-color: #9d4edd;
+            box-shadow: 0 0 10px rgba(157, 78, 221, 0.4);
+        }
+        
+        /* Note styling */
+        .note {
+            background-color: rgba(157, 78, 221, 0.1);
+            border-left: 4px solid #9d4edd;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .note p {
+            margin: 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        /* Image container styling */
+        .slide-image-container {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .slide-image-container img {
+            transition: transform 0.5s ease;
+        }
+        
+        .slide-image-container:hover img {
+            transform: scale(1.05);
+        }
+        
+        .svg-decoration {
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+        
+        .slide-image-container:hover .svg-decoration {
+            opacity: 0.8;
+        }
+        
+        /* Ensure content is above background images */
+        .enhanced-slide {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .enhanced-slide > h1, 
+        .enhanced-slide > h2, 
+        .enhanced-slide > h3, 
+        .enhanced-slide > p, 
+        .enhanced-slide > ul, 
+        .enhanced-slide > ol {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Make sure text remains readable over images */
+        .enhanced-slide h1, 
+        .enhanced-slide h2, 
+        .enhanced-slide h3 {
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .enhanced-slide p,
+        .enhanced-slide li {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape1"></div>
+        <div class="shape shape2"></div>
+        <div class="shape shape3"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <h1>Slide Presentation Generator</h1>
+            <div class="neon-line"></div>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <h2>Create Your Presentation</h2>
+                <div class="form-group">
+                    <label for="presentationTitle">Presentation Title</label>
+                    <input type="text" id="presentationTitle" placeholder="Enter your presentation title">
+                </div>
+
+                <div class="form-group">
+                    <label for="presentationTopic">Presentation Topic & Content</label>
+                    <textarea id="presentationTopic" rows="5" placeholder="Describe the topic and content you want for your presentation..."></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="numSlides">Number of Slides</label>
+                        <input type="number" id="numSlides" min="5" max="20" value="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="presentationStyle">Presentation Style</label>
+                        <div class="style-dropdown-wrapper">
+                            <select id="presentationStyle">
+                                <option value="professional">Professional</option>
+                                <option value="creative">Creative</option>
+                                <option value="academic">Academic</option>
+                                <option value="minimal">Minimal</option>
+                                <option value="vibrant">Vibrant</option>
+                            </select>
+                            <div id="stylePreview" class="style-preview professional"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="outputLanguage">Language</label>
+                    <div class="lang-dropdown-wrapper">
+                        <select id="outputLanguage">
+                            <option value="english">English</option>
+                            <option value="indonesia">Bahasa Indonesia</option>
+                            <option value="japanese">日本語 (Japanese)</option>
+                        </select>
+                        <div id="langPreview" class="lang-preview english"></div>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <button id="generateBtn" class="btn-primary">
+                        <i class="fas fa-wand-magic-sparkles"></i> Generate Presentation
+                    </button>
+                </div>
+            </section>
+
+            <div id="loader" class="loader-container">
+                <div class="loader"></div>
+                <p>Generating your presentation...</p>
+            </div>
+
+            <section id="presentationContainer" class="presentation-container">
+                <div class="presentation-controls">
+                    <button id="previousSlide" class="btn-control" disabled><i class="fas fa-chevron-left"></i></button>
+                    <span id="slideCounter">Slide 1 of 10</span>
+                    <button id="nextSlide" class="btn-control"><i class="fas fa-chevron-right"></i></button>
+                    
+                    <div class="spacer"></div>
+                    
+                    <button id="fullscreenBtn" class="btn-control"><i class="fas fa-expand"></i></button>
+                    <button id="exportBtn" class="btn-secondary">
+                        <i class="fas fa-file-export"></i> Export
+                    </button>
+                </div>
+
+                <div id="presentationStage" class="presentation-stage">
+                    <div class="reveal">
+                        <div class="slides" id="slidesContainer">
+                            <!-- Slides will be inserted here -->
+                            <section class="placeholder-slide">
+                                <h2>Your presentation will appear here</h2>
+                                <p>Fill in the form and click "Generate Presentation" to get started.</p>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Fullscreen Navigation Controls -->
+                <div id="fullscreenControls" class="fullscreen-controls">
+                    <button id="fsPreBtn" class="btn-control"><i class="fas fa-chevron-left"></i></button>
+                    <span id="fsSlideCounter" class="slide-indicator">Slide 1 of 10</span>
+                    <button id="fsNextBtn" class="btn-control"><i class="fas fa-chevron-right"></i></button>
+                    <button id="fsExitBtn" class="btn-control"><i class="fas fa-compress"></i></button>
+                </div>
+            </section>
+        </main>
+
+        <div id="exportModal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h2>Export Presentation</h2>
+                <div class="export-options">
+                    <button id="exportHTML" class="btn-export">
+                        <i class="fas fa-file-code"></i> Export as HTML
+                    </button>
+                    <button id="exportPDF" class="btn-export">
+                        <i class="fas fa-file-pdf"></i> Export as PDF
+                    </button>
+                    <button id="exportStandardPPT" class="btn-export">
+                        <i class="fas fa-file-powerpoint"></i> Export as PowerPoint
+                    </button>
+                    <button id="exportPPTX" class="btn-export canva-btn">
+                        <span class="canva-logo"></span> Open in Canva
+                    </button>
+                </div>
+                
+                <div class="mcp-setup-info">
+                    <h3>Canva Integration with MCP</h3>
+                    <p>To use Canva integration, you need to set up the Canva MCP server. Follow these steps:</p>
+                    <p>1. Install an MCP client like <a href="https://cursor.sh/" target="_blank">Cursor</a> or Claude Desktop</p>
+                    <p>2. Create an MCP configuration for Canva:</p>
+                    <code>{
+  "mcpServers": {
+    "canva": {
+      "command": "npx",
+      "args": ["-y", "@canva/cli@latest", "mcp"],
+      "env": {
+        "CANVA_API_TOKEN": "your_token_here"
+      }
+    }
+  }
+}</code>
+                    <p>3. Restart your MCP client and try again</p>
+                    <p><a href="https://www.canva.dev/docs/connect/mcp-server/" target="_blank">Learn more about Canva MCP</a></p>
+                    
+                    <div class="note">
+                        <p><strong>Note:</strong> The Canva MCP integration requires an MCP-enabled application environment like Cursor or Claude Desktop. It cannot be accessed directly from a standalone HTML file or through an AI-generated service without a proper MCP client interface.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.4.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
